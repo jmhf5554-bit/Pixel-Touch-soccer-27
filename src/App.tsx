@@ -1,10 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 import {CareerModal} from './components/CareerModal';
+import {DownloadModal} from './components/DownloadModal';
 import {MatchResultModal} from './components/MatchResultModal';
 import {MenuModal} from './components/MenuModal';
-import {Lang, SaveData} from './game/data';
+import {Lang, SaveData, t} from './game/data';
 import {GameEngine, loadSave, persistSave, ScreenView} from './game/engine';
 import {sfx} from './game/sound';
+import {useOnlineStatus} from './hooks/usePWAInstall';
 
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -12,6 +14,8 @@ export default function App() {
 
   const [save, setSave] = useState<SaveData>(() => loadSave());
   const [view, setView] = useState<ScreenView>({kind: 'menu'});
+  const [showDownload, setShowDownload] = useState(false);
+  const isOnline = useOnlineStatus();
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -122,43 +126,56 @@ export default function App() {
         </button>
       )}
 
-      {showOverlay && (
+      {!isOnline && (
+        <div className="fixed bottom-3 left-3 z-30 rounded-lg border-2 border-[#1b1b1b] bg-[#f2b705] px-3 py-1 text-xs font-bold text-[#1b1b1b] shadow-md">
+          {t(save.lang, 'offlineTag')}
+        </div>
+      )}
+
+      {(showOverlay || showDownload) && (
         <div className="fixed inset-0 z-10 flex items-center justify-center overflow-auto bg-[#081c0e]/80 p-3">
-          {view.kind === 'menu' && (
-            <MenuModal
-              save={save}
-              onPlayMatch={(skip) => engineRef.current?.startMatch(skip, false)}
-              onOpenCareer={() => engineRef.current?.showCareer()}
-              onChangeDiff={(diff) => updateSaveField({diff})}
-              onChangeLang={(lang: Lang) => updateSaveField({lang})}
-              onToggleFS={toggleFullscreen}
-              onToggleMute={() => updateSaveField({muted: !save.muted})}
-            />
-          )}
+          {showDownload ? (
+            <DownloadModal lang={save.lang} onClose={() => setShowDownload(false)} />
+          ) : (
+            <>
+              {view.kind === 'menu' && (
+                <MenuModal
+                  save={save}
+                  onPlayMatch={(skip) => engineRef.current?.startMatch(skip, false)}
+                  onOpenCareer={() => engineRef.current?.showCareer()}
+                  onOpenDownload={() => setShowDownload(true)}
+                  onChangeDiff={(diff) => updateSaveField({diff})}
+                  onChangeLang={(lang: Lang) => updateSaveField({lang})}
+                  onToggleFS={toggleFullscreen}
+                  onToggleMute={() => updateSaveField({muted: !save.muted})}
+                />
+              )}
 
-          {view.kind === 'career' && (
-            <CareerModal
-              car={save.car}
-              lang={save.lang}
-              onCreateCareer={(params) => engineRef.current?.createCareer(params)}
-              onSetTab={(tab) => engineRef.current?.setCareerTab(tab)}
-              onUpAttr={(attr) => engineRef.current?.upAttr(attr)}
-              onPlayNext={(skip) => engineRef.current?.careerPlay(skip)}
-              onDeleteCareer={() => engineRef.current?.deleteCareer()}
-              onBackMenu={() => engineRef.current?.showMenu()}
-            />
-          )}
+              {view.kind === 'career' && (
+                <CareerModal
+                  car={save.car}
+                  lang={save.lang}
+                  onCreateCareer={(params) => engineRef.current?.createCareer(params)}
+                  onSetTab={(tab) => engineRef.current?.setCareerTab(tab)}
+                  onUpAttr={(attr) => engineRef.current?.upAttr(attr)}
+                  onPlayNext={(skip) => engineRef.current?.careerPlay(skip)}
+                  onDeleteCareer={() => engineRef.current?.deleteCareer()}
+                  onBackMenu={() => engineRef.current?.showMenu()}
+                />
+              )}
 
-          {(view.kind === 'matchEnd' || view.kind === 'careerResult' || view.kind === 'seasonEnd') && (
-            <MatchResultModal
-              view={view}
-              lang={save.lang}
-              onPlayAgain={() => engineRef.current?.startMatch(false, false)}
-              onBackMenu={() => engineRef.current?.showMenu()}
-              onContinueCareer={() => engineRef.current?.showCareer()}
-              onOpenSeasonEnd={() => engineRef.current?.finishSeasonPreview()}
-              onSelectClub={(clubIndex) => engineRef.current?.moveClub(clubIndex)}
-            />
+              {(view.kind === 'matchEnd' || view.kind === 'careerResult' || view.kind === 'seasonEnd') && (
+                <MatchResultModal
+                  view={view}
+                  lang={save.lang}
+                  onPlayAgain={() => engineRef.current?.startMatch(false, false)}
+                  onBackMenu={() => engineRef.current?.showMenu()}
+                  onContinueCareer={() => engineRef.current?.showCareer()}
+                  onOpenSeasonEnd={() => engineRef.current?.finishSeasonPreview()}
+                  onSelectClub={(clubIndex) => engineRef.current?.moveClub(clubIndex)}
+                />
+              )}
+            </>
           )}
         </div>
       )}

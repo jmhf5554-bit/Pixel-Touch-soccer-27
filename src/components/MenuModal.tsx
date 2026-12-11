@@ -4,6 +4,7 @@ interface MenuModalProps {
   save: SaveData;
   onPlayMatch: (skip: boolean) => void;
   onOpenCareer: () => void;
+  onOpenDownload: () => void;
   onChangeDiff: (diff: number) => void;
   onChangeLang: (lang: Lang) => void;
   onToggleFS: () => void;
@@ -14,6 +15,7 @@ export function MenuModal({
   save,
   onPlayMatch,
   onOpenCareer,
+  onOpenDownload,
   onChangeDiff,
   onChangeLang,
   onToggleFS,
@@ -54,6 +56,13 @@ export function MenuModal({
           className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-[10px] border-2 border-[#1b1b1b] bg-[#f2b705] px-5 py-2.5 text-[18px] font-bold text-[#1b1b1b] transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-white"
         >
           🏆 {cc('career')}
+        </button>
+        <button
+          type="button"
+          onClick={onOpenDownload}
+          className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-[10px] border-2 border-[#f5f1e3] bg-[#1d5a2e] px-4 py-2.5 font-bold text-[#f5f1e3] transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-white"
+        >
+          ⬇ {t(save.lang, 'download')}
         </button>
       </div>
 
