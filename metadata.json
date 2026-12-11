@@ -1,0 +1,6 @@
+{
+  "name": "Craque de Carreira",
+  "description": "Jogo de futebol em pixel art para celular e computador: simule a partida e jogue o lance decisivo com passe, cruzamento, cabeceio e chute com efeito, além de modo carreira completo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
